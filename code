@@ -1,0 +1,431 @@
+import pandas as pd
+import csv
+import os
+from datetime import datetime
+from tabulate import tabulate
+
+def header(isi= '', homepage = 0):
+    while True:
+        os.system('cls')
+        print("""
+        ⋆.𐙚 ̊ =========================================================================================== ⋆˚꩜｡
+
+         ██████  ██████   ██████  ██     ██      ████       ██████   ████   ██████  ██████  ███████ ███  ██
+        ██       ██   ██ ██    ██ ██     ██     ██  ██     ██       ██  ██  ██   ██ ██   ██ ██      ████ ██
+        ██   ██  ██████  ██    ██ ██  █  ██     ██████     ██   ██  ██████  ██████  ██   ██ █████   ██ ████
+        ██   ██  ██  ██  ██    ██ ██ ███ ██     ██  ██     ██   ██  ██  ██  ██  ██  ██   ██ ██      ██  ███
+         ██████  ██   ██  ██████   ███ ███      ██  ██      ██████  ██  ██  ██   ██ ██████  ███████ ██   ██
+                 
+        ⋆.𐙚 ̊ =========================================================================================== ⋆˚꩜｡
+        """)
+        if homepage == 1:
+            print("[1] Log in\n[2] Sign In\n[0] Keluar")
+            pilihan = input("Masukkan opsi : ")
+            match pilihan:
+                case '1':
+                    login()
+                case '2':
+                    buat_akun_pembeli()
+                case '0':
+                    logout()
+                    break
+                case _ :
+                    print('\n| Maaf, silahkan masukkan pilihan yang tersedia.')
+                    input("\n(Enter untuk melanjutkan.)")
+        else:
+            break
+
+#============== LOGIN ===============
+def login():
+    header('LOGIN')
+    daftar_pengguna = pd.read_csv('DaftarPengguna.csv')
+    i = 0
+    j = 0
+    while (i<3):
+        username1 = input("\nMasukkan username anda : ")
+        if username1 in daftar_pengguna["username"].values:
+            i = 3
+            while (j <3):
+                password = input("\nMasukkan Password : ")
+                user_data = daftar_pengguna[daftar_pengguna["username"] == username1]
+                if password == user_data.iloc[0]["password"]:
+                    print(f'\n| Anda masuk sebagai {username1}')
+                    input("\n(Tekan Enter untuk melanjutkan.)")
+                    role = user_data.iloc[0]["role"]
+                    if role == "Owner":
+                        owner_menu(username1)
+                    elif role == "Pembeli":
+                        main_pembeli()
+                    j = 3
+                else :
+                    j +=1
+                    if j < 3:
+                        print('\n|  Password yang anda masukkan salah!\n| Silahkan coba kembali...')
+                    else :
+                        print('\n| Anda salah memasukkan password sebanyak tiga kali.\n| Anda akan diarahkan ke menu utama.')
+                        input('\n\n(Enter untuk melanjutkan.)')
+        else :
+            i += 1
+            if i < 3:
+                print('\n|  Maaf, username tidak dikenali\n|    Silahkan coba kembali...')
+            else :
+                print("\n| Maaf, kami tidak mengenali anda.\n| Silahkan daftarkan akun anda untuk masuk.")
+                input("\n(Enter untuk kembali.)")
+
+
+#================== REGIST ==================
+
+def buat_akun_pembeli():
+    header('SIGN IN')
+    daftar_pengguna = pd.read_csv('DaftarPengguna.csv')
+    while(True):
+        username2 = input("\nMasukkan username pengguna baru : ")
+        if username2 in daftar_pengguna["username"].values:
+            print('Maaf, username sudah ada!\nSilahkan coba lagi')
+        else:
+            password = input("\nMasukkan Password : ")
+            role = 'Pembeli'
+            
+            data_baru = {'username' : username2, 'password' : password, 'role' : role}
+            data_baru = pd.DataFrame([data_baru])
+            
+            daftar_pengguna = pd.concat([daftar_pengguna, data_baru], ignore_index=True)
+            daftar_pengguna.to_csv('DaftarPengguna.csv', index=False)
+            
+            print(f'\nAnda masuk sebagai {username2}')
+            input("\nTekan Enter untuk melanjutkan.")
+            main_pembeli()
+
+def logout():
+    header('LOG OUT')
+    kalimat = "Terimakasih sudah menggunakan layanan kami!"
+    width = (67-len(kalimat))//2
+    print('\n'+" "*width+kalimat+'\n\n'+'='*67)
+
+
+# ========= OWNER ==========
+def owner_menu(username1):  
+    while True:
+        os.system('cls')
+        print("\n===== MENU OWNER =====")
+        print("1. Lihat Daftar Alat")
+        print("2. Tambah Alat")
+        print("3. Edit Alat")
+        print("4. Tambah Stok Alat")
+        print("5. Hapus Alat")
+        print("6. Kelola Akun Pembeli")
+        print("0. Log Out")
+
+        pilihan = input("Pilih: ")
+
+        if pilihan == "1":
+            lihat_alat()
+        elif pilihan == "2":
+            tambah_alat()
+        elif pilihan == "3":
+            edit_alat()
+        elif pilihan == "4":
+            stok_alat()
+        elif pilihan == "5":
+            hapus_alat()
+        elif pilihan == "6":
+            kelola_user_pembeli()
+        elif pilihan == "0":
+            header('', 1)
+            break 
+
+#========= DAFTAR ALAT ==========
+def lihat_alat():
+    os.system('cls')
+    df = pd.read_csv("DaftarAlat.csv")
+    print("\n======== DAFTAR ALAT ========")
+    print(tabulate(df, headers='keys', tablefmt= 'rounded_grid'))
+    input("")
+    
+
+def tambah_alat():
+    os.system('cls')
+    lihat_alat()
+    print("\n=== TAMBAH ALAT ===")
+    nama = input("Nama Alat :")
+    stok = int(input("Stok :"))
+    harga = float(input("Harga/Unit:"))
+    df = pd.read_csv("DaftarAlat.csv")
+    df.loc[len(df)] = [nama, stok, harga]
+    df.to_csv("DaftarAlat.csv", index=False)
+
+    print("Alat berhasil ditambah!")
+    input(" Tekan enter untuk kembali ")
+
+def edit_alat():
+    os.system('cls')
+    lihat_alat()
+    print("\n=== EDIT ALAT ===")
+    Pilih_index = int(input("Masukan index alat: "))
+    nama =  input("nama baru:")
+    stok = int(input("masukkan stok baru : "))
+    harga = float(input("masukkan harga baru : "))
+    df = pd.read_csv('DaftarAlat.csv')
+    df.iloc[Pilih_index, 0] = nama
+    df.iloc[Pilih_index, 1] = stok
+    df.iloc[Pilih_index, 2] = harga
+    df.to_csv("DaftarAlat.csv" , index = False)
+    print("Produk berhasil diperbarui!")
+    input(" Tekan enter untuk kembali ")
+
+
+def kelola_user_pembeli():
+    os.system('cls')
+    try:
+        while True :
+            daftar_pengguna = pd.read_csv('DaftarPengguna.csv')
+            print("[1] Lihat Daftar Pengguna \n[2] Ubah User \n[3] Hapus User \n[4] Kembali")
+            pilihan = input("Masukkan opsi: ")
+
+            if pilihan == "1":
+                os.system('cls')
+                print(tabulate(daftar_pengguna, headers="keys",tablefmt="rounded_grid", showindex=False))
+                input("\n(Enter untuk kembali.)")
+
+            elif pilihan == "2":
+                os.system('cls')
+                print(tabulate(daftar_pengguna, headers="keys",tablefmt="rounded_grid", showindex=False))
+                nama_user = input("\nMasukkan username yang ingin diubah: ")
+                if nama_user in daftar_pengguna["username"].values:
+                    nama_baru = input("Masukkan username baru: ")
+                    daftar_pengguna.loc[daftar_pengguna["username"] == nama_user,"username"] = nama_baru
+                    daftar_pengguna.to_csv("DaftarPengguna.csv", index=False)
+                    print("Data user berhasil diubah.")
+                else:
+                    print("User tidak ditemukan.")
+                input("\n(Enter untuk kembali.)")
+
+            elif pilihan == "3":
+                os.system('cls')
+                print(tabulate(daftar_pengguna, headers="keys", tablefmt="rounded_grid", showindex=False))
+                nama_user = input("\nMasukkan username yang ingin dihapus: ")
+                if nama_user in daftar_pengguna["username"].values:
+                    daftar_pengguna = daftar_pengguna[daftar_pengguna["username"] != nama_user]
+                    daftar_pengguna.to_csv("DaftarPengguna.csv", index=False)
+                    print("User berhasil dihapus.")
+                else:
+                    print("User tidak ditemukan.")
+                input("\n(Enter untuk kembali.)")
+
+            elif pilihan == "4":
+                return
+            else :
+                print("Pilihan tidak valid.")
+                input("\n(Enter untuk kembali.)")
+    except:
+        input('\n(Enter untuk kembali.)')
+        return
+
+
+def stok_alat():
+    os.system('cls')
+    lihat_alat()
+    index = int(input('Masukan index alat: '))
+    stok_baru = int(input("Masukan jumlah stok baru: "))
+
+    df = pd.read_csv("DaftarAlat.csv")
+    df.loc[index, "stok"] += stok_baru
+    df.to_csv("DaftarAlat.csv", index=False)
+
+    print("Stok Telah Berhasil Ditambah")
+    input(" Tekan enter untuk kembali ")
+    
+def hapus_alat():
+    os.system('cls')
+    lihat_alat()
+    index = int(input("Masukkan index alat: "))
+
+
+    df = pd.read_csv("DaftarAlat.csv")
+    df = df.drop(index).reset_index(drop=True)
+    df.to_csv("DaftarAlat.csv", index=False)
+
+    print(" Produk berhasil dihapus! ")
+    input(" Tekan enter untuk kembali ")
+
+ # ================== MENU PEMBELI ====================
+def main_pembeli():
+     while True:
+         os.system('cls')
+         print("\n======= MENU PEMBELI =======")
+         print("1. Lihat Daftar Alat")
+         print("2. Pesan Alat")
+         print("3. Lihat Keranjang")
+         print("4. Edit Keranjang")
+         print("5. Checkout")
+         print("0. Log Out")
+
+         pilihan = input("Pilih menu: ")
+
+         if pilihan == "1":
+             lihat_alat()
+         elif pilihan == "2":
+             pesan_alat()
+         elif pilihan == "3":
+             lihat_keranjang()
+         elif pilihan == "4":
+             edit_keranjang()
+         elif pilihan == "5":
+             checkout()
+         elif pilihan == "0":
+             header('', 1)
+             break
+         else:
+             print("Pilihan tidak valid!")
+             input("Enter untuk lanjut...")
+# ================= PESAN ALAT ===============
+def pesan_alat():
+    os.system('cls')
+
+    # Buat file keranjang jika belum ada
+    if not os.path.exists("Keranjang.csv"):
+        pd.DataFrame(columns=["username","Nama_Alat","jumlah","Harga_PerUnit","total"]).to_csv("Keranjang.csv", index=False)
+
+    df = pd.read_csv("DaftarAlat.csv")
+    print("\n=== PEMESANAN ALAT ===")
+    print(df)
+
+    try:
+        index = int(input("Masukkan index alat yang ingin dipesan: "))
+        stok = int(input("Masukkan jumlah yang ingin dibeli: "))
+    except:
+        print("Input tidak valid!")
+        input("Enter untuk kembali...")
+        return
+
+    if index < 0 or index >= len(df):
+        print("Index tidak ditemukan!")
+        input("Enter untuk kembali...")
+        return
+    
+    if stok > df.loc[index, "stok"]:
+        print("Stok tidak cukup!")
+        input("Enter untuk kembali...")
+        return
+
+    username = input("Masukkan username anda: ")
+
+    nama = df.loc[index, "nama"]
+    harga = df.loc[index, "harga"]
+    total = harga * stok
+
+    keranjang = pd.read_csv("Keranjang.csv")
+    data_baru = {
+        "username": username,
+        "Nama_Alat": nama,
+        "jumlah": stok,
+        "Harga_PerUnit": harga,
+        "total": total
+    }
+
+    keranjang = pd.concat([keranjang, pd.DataFrame([data_baru])], ignore_index=True)
+    keranjang.to_csv("Keranjang.csv", index=False)
+
+    print("\nBarang berhasil dimasukkan ke keranjang!")
+    input("Enter untuk kembali...")
+
+
+# ================= LIHAT KERANJANG ===============
+def lihat_keranjang():
+    os.system('cls')
+    username = input("Masukkan username anda: ")
+
+    keranjang = pd.read_csv("Keranjang.csv")
+    data = keranjang[keranjang["username"] == username]
+
+    print("\n======= KERANJANG =======")
+    if data.empty:
+        print("Keranjang masih kosong.")
+    else:
+        print(data)
+
+    input("Enter untuk kembali...")
+
+
+# ================= EDIT KERANJANG ===============
+def edit_keranjang():
+    os.system('cls')
+    username = input("Masukkan username anda: ")
+
+    keranjang = pd.read_csv("Keranjang.csv")
+    data = keranjang[keranjang["username"] == username]
+
+    if data.empty:
+        print("Keranjang kosong!")
+        input("Enter untuk kembali...")
+        return
+
+    print("\n======= EDIT KERANJANG =======")
+    print(data)
+
+    try:
+        index = int(input("Masukkan index keranjang yang ingin diubah: "))
+        qty_baru = int(input("Masukkan jumlah baru: "))
+    except:
+        print("Input tidak valid!")
+        input("Enter untuk kembali...")
+        return
+
+    if index not in keranjang.index:
+        print("Index tidak valid!")
+        input("Enter untuk kembali...")
+        return
+
+    harga = keranjang.loc[index, "Harga_PerUnit"]
+    keranjang.at[index, "jumlah"] = qty_baru
+    keranjang.at[index, "total"] = harga * qty_baru
+
+    keranjang.to_csv("Keranjang.csv", index=False)
+
+    print("Keranjang berhasil diperbarui!")
+    input("Enter untuk kembali...")
+
+
+# ================= CHECKOUT ===============
+def checkout():
+    os.system('cls')
+    username = input("Masukkan username anda: ")
+
+    keranjang = pd.read_csv("Keranjang.csv")
+    df_alat = pd.read_csv("DaftarAlat.csv")
+
+    data = keranjang[keranjang["username"] == username]
+
+    if data.empty:
+        print("Keranjang kosong!")
+        input("Enter untuk kembali...")
+        return
+
+    print("\n======= CHECKOUT =======")
+    print(data)
+    total_bayar = data["total"].sum()
+    print(f"\nTotal Pembayaran : Rp {total_bayar}")
+
+    konfirmasi = input("Lanjutkan checkout? (y/n): ")
+    if konfirmasi.lower() != "y":
+        print("Checkout dibatalkan.")
+        input("Enter untuk kembali...")
+        return
+
+    # Kurangi stok alat
+    for _, row in data.iterrows():
+        nama = row["Nama_Alat"]
+        qty = row["jumlah"]
+
+        df_alat.loc[df_alat["nama"] == nama, "stok"] -= qty
+
+    df_alat.to_csv("DaftarAlat.csv", index=False)
+
+    # Hapus keranjang user
+    keranjang = keranjang[keranjang["username"] != username]
+    keranjang.to_csv("Keranjang.csv", index=False)
+
+    print("\nPembayaran berhasil! Barang sedang diproses.")
+    input("Enter untuk kembali...")
+
+header('', 1)
